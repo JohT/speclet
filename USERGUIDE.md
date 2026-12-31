@@ -18,6 +18,13 @@ Copy the `.vst3` file into `/Library/Audio/Plug-ins/VST3` (for all users) or int
 ### Audio Unit Plugins on Mac
 Copy the audio unit `.component` file into `/Library/Audio/Plug-Ins/Components` (for all users) or into the user directory `~/Library/Audio/Plug-Ins/Components` as described in [Where are third-party Audio Units plug-ins installed on Mac?](https://support.apple.com/en-al/HT201532).
 
+### LV2 on Linux, Mac and Windows
+Copy the entire `.lv2` folder into your user LV2 directory.
+
+- Linux: `~/.lv2`
+- macOS: `~/Library/Audio/Plug-Ins/LV2`
+- Windows: `%APPDATA%\LV2`
+
 ## Transformation Methods
 
 All transformation methods are implemented so that the audio samples are processed in blocks. The block size is a power of two (e.g. 2<sup>12</sup>=4096) for efficient calculation.

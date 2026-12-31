@@ -100,7 +100,7 @@ void SpecletAudioProcessor::setCurrentProgram(int index) {
 
 auto SpecletAudioProcessor::getProgramName(int index) -> const juce::String {
     juce::ignoreUnused(index);
-    return {};
+    return "Default";
 }
 
 void SpecletAudioProcessor::changeProgramName(int index, const juce::String &newName) {

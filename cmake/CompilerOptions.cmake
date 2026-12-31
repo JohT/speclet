@@ -32,8 +32,11 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
     # Undefined Sanatizer
     list(APPEND SANITIZERS "undefined")
 
-    # Thread Sanatizer (cannot be used with address sanatizer)
-    list(APPEND SANITIZERS "thread")
+    # Off by default: plug-ins built with it can't be loaded by hosts or JUCE's LV2 helper.
+    option(SPECLET_THREAD_SANITIZER "Enable ThreadSanitizer in Debug builds" OFF)
+    if(SPECLET_THREAD_SANITIZER)
+        list(APPEND SANITIZERS "thread")
+    endif()
 endif()
 
 # The Memory Sanatizer is only supported by Clang for Linux. 
