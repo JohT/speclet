@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "tsan",
+      "displayName": "Debug with ThreadSanitizer (tests and Standalone only)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/tsan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SPECLET_THREAD_SANITIZER": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "tsan", "configurePreset": "tsan", "targets": ["SpecletTests"] }
+  ],
+  "testPresets": [
+    {
+      "name": "tsan",
+      "configurePreset": "tsan",
+      "output": { "outputOnFailure": true },
+      "environment": { "UBSAN_OPTIONS": "halt_on_error=1:print_stacktrace=1" }
+    }
+  ]
+}

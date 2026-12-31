@@ -141,10 +141,75 @@ jobs:
         path: ${{ env.BUILD_DIR }}/${{ env.PROJECT_NAME }}_artefacts/${{ env.PROJECT_NAME }}-${{ matrix.package-name }}.zip
         name: ${{ env.PROJECT_NAME }}-${{ matrix.package-name }}
 
+  sanitize:
+    name: sanitize (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest] # no sanitizer flags for MSVC
+
+    steps:
+    - name: Install JUCE's Linux Dependencies and select g++ ${{ env.GNU_COMPILER_VERSION }}
+      if: runner.os == 'Linux'
+      # Thanks to McMartin & co https://forum.juce.com/t/list-of-juce-dependencies-under-linux/15121/44
+      # Added further dependencies from https://github.com/Tracktion/pluginval/blob/develop/.github/workflows/build.yaml
+      run: |
+        sudo apt-get update
+        sudo apt install -y g++-${{ env.GNU_COMPILER_VERSION }} gcc-${{ env.GNU_COMPILER_VERSION }} libasound2-dev libx11-dev libxinerama-dev libxext-dev libfreetype6-dev libwebkit2gtk-4.1-dev libglu1-mesa-dev ccache xvfb clang-tools
+        sudo add-apt-repository ppa:ubuntu-toolchain-r/test
+        sudo apt-get install -y freeglut3-dev g++ libcurl4-openssl-dev libjack-jackd2-dev libxcomposite-dev libxcursor-dev libxrandr-dev mesa-common-dev ladspa-sdk libgtk-3-dev
+        # Starting Virtual Frame Buffer X Server (Xvfb) as local display in the background
+        sudo /usr/bin/Xvfb $DISPLAY &
+        sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-${{ env.GNU_COMPILER_VERSION }} ${{ env.GNU_COMPILER_VERSION }}
+        sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-${{ env.GNU_COMPILER_VERSION }} ${{ env.GNU_COMPILER_VERSION }}
+
+    # This block can be removed once 15.1 is default 
+    # JUCE requires it when building on macOS 14
+    - name: Use latest Xcode on system (macOS)
+      if: runner.os == 'macOS'
+      uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: latest-stable
+
+    - name: Get latest CMake
+      uses: lukka/get-cmake@v4.5.2
+
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        submodules: true # Gotta get JUCE populated
+
+    - name: ccache
+      uses: hendrikmuhs/ccache-action@v1
+      with:
+        key: ${{ runner.os }}-tsan
+
+    # Address Space Layout Randomization (ASLR) loads code, stack, heap and libraries
+    # at random addresses to hinder attacks.
+    # ThreadSanitizer (TSan) needs them within fixed ranges and fails with
+    # "unexpected memory mapping" when the kernel randomizes too many bits.
+    # 28 is the number of random bits in mmap base addresses (in units of pages):
+    # 2^28 possible positions, which is 1 TiB of spread with 4 KiB pages.
+    # Newer kernels may default to 32 (16 TiB). This only affects the CI runner.
+    - name: Reduce Address Space Layout Randomization (ASLR) entropy for ThreadSanitizer (Linux)
+      if: runner.os == 'Linux'
+      run: sudo sysctl vm.mmap_rnd_bits=28
+
+    - name: Configure
+      run: cmake --preset tsan -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+    # Test discovery already runs the test binary during the build.
+    - name: Build
+      run: cmake --build --preset tsan
+
+    - name: Test
+      run: ctest --preset tsan
+
   release:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
-    needs: build_and_test
+    needs: [build_and_test, sanitize]
 
     steps:
     - name: Get the release version
