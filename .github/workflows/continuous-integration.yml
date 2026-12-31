@@ -2,9 +2,12 @@ name: Build with CMake
 # Based on https://github.com/sudara/pamplejuce
 
 on:
+  # Only "main" and tags, branches are built by their pull request. This avoids building them twice.
   push:
+    branches: [main]
+    tags: ['**'] # Without this, tags don't trigger the release anymore.
     # Ignore changes in documentation
-    paths-ignore: 
+    paths-ignore: &ignored-paths
       - '**/LICENSE'
       - '**.md'
       - '**.svg'
@@ -16,6 +19,9 @@ on:
       - '.clang-tidy'
       - '.gitignore'
       - 'renovate.json'
+  # Forks get a read-only token and no secrets.
+  pull_request:
+    paths-ignore: *ignored-paths
 
 env:
   PROJECT_NAME: Speclet # Must match the JUCE project name from juce_add_plugin
@@ -121,10 +127,21 @@ jobs:
         7z x pluginval_${{ runner.os }}.zip
         ${{ matrix.pluginval-binary }} --strictness-level 10 --validate-in-process --verbose --output-dir "." --validate "${{ env.VST3_PATH }}"
     
-    - name: Remove shared lib before zip packaging
+    - name: Check LV2 bundle
+      shell: bash
+      run: cmake -DBUNDLE=${{ env.BUILD_DIR }}/${{ env.PROJECT_NAME }}_artefacts/${{ env.BUILD_TYPE }}/LV2/${{ env.PROJECT_NAME }}.lv2 -P cmake/CheckLv2Bundle.cmake
+
+    # A separate step with bash, so that a failure can't be hidden by another pluginval run.
+    # LV2 plug-ins are validated by passing the path of the bundle, not the plug-in URI.
+    - name: Pluginval (LV2)
+      shell: bash
+      run: ${{ matrix.pluginval-binary }} --strictness-level 10 --validate-in-process --verbose --output-dir "." --validate "${{ env.BUILD_DIR }}/${{ env.PROJECT_NAME }}_artefacts/${{ env.BUILD_TYPE }}/LV2/${{ env.PROJECT_NAME }}.lv2"
+
+    - name: Remove shared lib and LV2 linker by-products before zip packaging
       working-directory: ${{ env.BUILD_DIR }}/${{ env.PROJECT_NAME }}_artefacts/${{ env.BUILD_TYPE }}
       run: |
         cmake -E rm -f lib${{ env.PROJECT_NAME }}_SharedCode.a ${{ env.PROJECT_NAME }}_SharedCode.lib
+        cmake -E rm -f LV2/${{ env.PROJECT_NAME }}.lib LV2/${{ env.PROJECT_NAME }}.exp
     
     - name: Rename folder to ${{ env.PROJECT_NAME }} before zip packaging
       working-directory: ${{ env.BUILD_DIR }}/${{ env.PROJECT_NAME }}_artefacts
