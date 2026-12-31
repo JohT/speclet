@@ -1,7 +1,7 @@
 # Speclet Architecture
 
 This document describes the high-level architecture of **Speclet**, an audio
-spectrum analyzer plugin for VST3, AU, and Standalone formats. A complete visual
+spectrum analyzer plugin for VST3, AU, LV2, and Standalone formats. A complete visual
 overview is provided in the [`architecture.gv`](architecture.gv) GraphViz diagram.
 
 ## Quick Overview

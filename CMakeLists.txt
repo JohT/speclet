@@ -80,7 +80,7 @@ juce_add_plugin("${PROJECT_NAME}"
     # VERSION 0.9.0                             # Set this if the plugin version is different to the project version
     FORMATS VST3 AU Standalone LV2              # The formats to build. Other valid formats are: AAX Unity VST AU AUv3
 
-    LV2URI "https://github.com/JohT/speclet"
+    LV2URI "https://github.com/JohT/speclet/plugins/Speclet"
     PLUGIN_MANUFACTURER_CODE "JohT"             # A four-character manufacturer id with at least one upper-case character
     PLUGIN_CODE "SpcJ"                          # A unique four-character plugin id with exactly one upper-case character
                                                 # GarageBand 10.3 requires the first letter to be upper-case, and the remaining letters to be lower-case
