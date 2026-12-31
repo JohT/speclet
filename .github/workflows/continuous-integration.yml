@@ -148,6 +148,17 @@ jobs:
       run: |
         cmake -E rename ${{ env.BUILD_TYPE }} ${{ env.PROJECT_NAME }}-${{ matrix.package-name }}
 
+    # Ad hoc signatures, without them macOS reports downloaded bundles as "damaged".
+    # Keep this after all steps that modify the bundles.
+    - name: Sign bundles (macOS)
+      if: runner.os == 'macOS'
+      working-directory: ${{ env.BUILD_DIR }}/${{ env.PROJECT_NAME }}_artefacts/${{ env.PROJECT_NAME }}-${{ matrix.package-name }}
+      run: |
+        codesign --force --sign - VST3/*.vst3 AU/*.component Standalone/*.app LV2/*.lv2/*.so
+        for bundle in VST3/*.vst3 AU/*.component Standalone/*.app LV2/*.lv2/*.so; do
+          codesign --verify --deep --strict --verbose=2 "$bundle"
+        done
+
     - name: Zip
       working-directory: ${{ env.BUILD_DIR }}/${{ env.PROJECT_NAME }}_artefacts
       run: cmake -E tar cfv ${{ env.PROJECT_NAME }}-${{ matrix.package-name }}.zip --format=zip ${{ env.PROJECT_NAME }}-${{ matrix.package-name }}
