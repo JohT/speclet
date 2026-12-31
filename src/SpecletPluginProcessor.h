@@ -79,6 +79,7 @@ public:
     //==============================================================================
 
     auto getSpecletParameters() -> SpecletParameters & { return parameters; }
+    auto getTransformationFactory() -> TransformationFactory & { return transformationFactory; }
 
 private:
     SpecletParameters parameters;
@@ -89,6 +90,7 @@ private:
 
     juce::AbstractFifo inputFifo{1}; // Placeholder, the real size is set in prepareToPlay.
     std::vector<float> inputCircularBuffer;
+    TransformationFactory transformationFactory; // Declared before dspThread, which uses it.
     std::unique_ptr<DspThread> dspThread;
 
     //==============================================================================

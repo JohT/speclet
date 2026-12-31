@@ -1,7 +1,6 @@
 #include "SpecletPluginProcessor.h"
 #include "dsp/DspThread.h"
 #include "dsp/SignalGenerator.h"
-#include "dsp/transformations/TransformationFactory.h"
 #include "juce_core/system/juce_PlatformDefs.h"
 #include "parameter/SpecletParameters.h"
 #include "ui/SpecletMainUI.h"
@@ -43,8 +42,6 @@ SpecletAudioProcessor::~SpecletAudioProcessor() {
         dspThread->stopThread(3000);
         dspThread.reset();
     }
-
-    TransformationFactory::getSingletonInstance().destruct();
 
 #if _LOGTOFILE
     juce::Logger::setCurrentLogger(0, true);
@@ -143,7 +140,7 @@ void SpecletAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock
     inputCircularBuffer.resize(static_cast<std::size_t>(fifoSize));
 
     // Create and start the background DSP thread
-    dspThread = std::make_unique<DspThread>(inputFifo, inputCircularBuffer);
+    dspThread = std::make_unique<DspThread>(inputFifo, inputCircularBuffer, transformationFactory);
     updateTransformation();
     dspThread->startThread();
 

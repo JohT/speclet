@@ -21,20 +21,19 @@
 #include "TransformationParameters.h"
 #include "WaveletParameters.h"
 
-//This special factory-variant does not only create different types of "Transformation"-implementing-objects by ID,
-//it is also a singleton and therefore made to exists only once.
-//Furthermore it holds a pointer to the transformation, that had been created the last time
+//This factory does not only create different types of "Transformation"-implementing-objects by ID,
+//it also owns the transformation that had been created the last time.
+//Every plug-in instance needs its own factory, so that instances don't delete each other's transformation.
 class TransformationFactory {
 public:
-    static auto getSingletonInstance() -> TransformationFactory &;
+    TransformationFactory();
+    ~TransformationFactory();
 
-    // Copy-constructors and move- and assignment-operator are deleted, because this class is a singleton.
+    // Copy-constructors and move- and assignment-operator are deleted, because the factory owns the transformation.
     TransformationFactory(TransformationFactory const &) = delete;
     TransformationFactory(TransformationFactory &&) = delete;
     auto operator=(TransformationFactory const &) -> TransformationFactory & = delete;
     auto operator=(TransformationFactory const &&) -> TransformationFactory & = delete;
-
-    void destruct();
 
     auto createTransformation(
             TransformationParameters::Type newTransformationType,
@@ -46,9 +45,6 @@ public:
     void registerForTransformationResults(TransformationListener *value);
 
 private:
-    TransformationFactory();
-    ~TransformationFactory();
-
     Transformation *currentTransformation = nullptr;
     TransformationListener *listenerToHandOverToEveryNewTransformation = nullptr;
     TransformationParameters::Type transformationType = TransformationParameters::Type::BYPASS;

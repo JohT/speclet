@@ -87,6 +87,11 @@ public:
     auto isOutputAvailable() -> bool;
     auto getSpectralDataBuffer() -> SpectralDataBuffer *;
     auto getTransformationType() const -> auto { return transformationType; }
+
+    /**
+     * @brief Replaces the listener. Waits until a running call of the previous one has returned,
+     * so that it can be destroyed afterwards. Don't hold a lock that the listener takes.
+     */
     void setTransformResultListener(TransformationListener *value);
     void getNextSpectrum(SpectralDataBuffer::ItemType *item);
 
@@ -123,6 +128,7 @@ private:
     bool calculated = false;//Signalizes internally "calculation finished"
 
     TransformationListener *transformResultsListener = nullptr;
+    juce::CriticalSection listenerLock; // Held while the listener is called.
     juce::CriticalSection criticalSection;
     juce::WaitableEvent waitForDestruction{true};
 

@@ -21,7 +21,6 @@
 
 //[Headers] You can add your own extra header files here...
 #include "SpecletDrawer.h"
-#include "../dsp/transformations/TransformationFactory.h"
 #include "../utilities/PerformanceLogger.h"
 #include "ColourGradients.h"
 #include "SpecletDrawerParameters.h"
@@ -38,8 +37,9 @@ const juce::Colour SpecletDrawer::AXIS_COLOR(0xffffffc0);
 //[/MiscUserDefs]
 
 //==============================================================================
-SpecletDrawer::SpecletDrawer(bool logFrequency, bool logMagnitude, const juce::ColourGradient &initialColourGradient)
-    : settings({logFrequency, logMagnitude}),
+SpecletDrawer::SpecletDrawer(TransformationFactory &factory, bool logFrequency, bool logMagnitude, const juce::ColourGradient &initialColourGradient)
+    : transformationFactory(factory),
+      settings({logFrequency, logMagnitude}),
       renderingHelper(initialColourGradient) {
 
     //[UserPreSize]
@@ -50,7 +50,7 @@ SpecletDrawer::SpecletDrawer(bool logFrequency, bool logMagnitude, const juce::C
     //[Constructor] You can add your own custom stuff here..
 
     //registers itself also as a transformation-result-lister for every transformation that will be created in future
-    TransformationFactory::getSingletonInstance().registerForTransformationResults(this);
+    transformationFactory.registerForTransformationResults(this);
 
     startTimer(TIMER);
     updateFrequencyAxisImage();
@@ -62,14 +62,9 @@ SpecletDrawer::~SpecletDrawer() {
     //[Destructor_pre]. You can add your own custom destruction code here..
     ready = false;
     stopTimer();
-    {
-        // Unregister so no *new* onTransformationEvent calls will be dispatched after this point.
-        // Note: this does not prevent a use-after-free if a DSP-thread call has already loaded
-        // the listener pointer and is mid-execution. Stopping the DSP thread before destroying
-        // this drawer is required for full safety.
-        const juce::ScopedLock lock(stagingLock);
-        TransformationFactory::getSingletonInstance().registerForTransformationResults(nullptr);
-    }
+    // Returns after a running onTransformationEvent call of the DSP thread has finished.
+    // Don't hold stagingLock here, that call takes it.
+    transformationFactory.registerForTransformationResults(nullptr);
     //[/Destructor_pre]
 
     //[Destructor]. You can add your own custom destruction code here..

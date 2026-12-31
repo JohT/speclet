@@ -14,11 +14,6 @@
 #define LOGGER CLogger::getSingletonInstance()
 #endif
 
-auto TransformationFactory::getSingletonInstance() -> TransformationFactory & {
-    static TransformationFactory singletonInstance;// Guaranteed to be destroyed. Instantiated on first use.
-    return singletonInstance;
-}
-
 TransformationFactory::TransformationFactory() {
     DBG("TransformationFactory constructed");
 }
@@ -28,11 +23,6 @@ TransformationFactory::~TransformationFactory() {
     currentTransformation = nullptr;
     listenerToHandOverToEveryNewTransformation = nullptr;
     DBG("TransformationFactory deconstructed");
-}
-
-void TransformationFactory::destruct() {
-    deleteTransformation();
-    listenerToHandOverToEveryNewTransformation = nullptr;
 }
 
 auto TransformationFactory::createTransformation(

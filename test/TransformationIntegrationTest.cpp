@@ -107,7 +107,8 @@ SCENARIO("Transformations Integration Test", "[integration]") {
     // Generates a list of all transformation except for the last one ("BYPASS") out of the typeNames Map (first value = transformation type) and uses them to call the tests methods below for each of them.
     // See: https://github.com/catchorg/Catch2/blob/devel/docs/generators.md
     auto transformationType = GENERATE(from_range(TransformationParameters::TypeNames::map.begin(), std::prev(TransformationParameters::TypeNames::map.end()))).first;
-    Transformation *transformation = TransformationFactory::getSingletonInstance().createTransformation(
+    TransformationFactory factory;
+    Transformation *transformation = factory.createTransformation(
             transformationType,
             samplingRate,
             resolution,
@@ -131,7 +132,6 @@ SCENARIO("Transformations Integration Test", "[integration]") {
             }
         }
     }
-    TransformationFactory::getSingletonInstance().destruct();
 }
 
 TEST_CASE("Transformations Performance Test", "[.performance]") {
@@ -140,7 +140,8 @@ TEST_CASE("Transformations Performance Test", "[.performance]") {
     double frequency = static_cast<double>(resolution) / 100.0f;
     BENCHMARK_ADVANCED("Fast Fourier Transform Performance")
     (Catch::Benchmark::Chronometer meter) {
-        Transformation *transformation = TransformationFactory::getSingletonInstance().createTransformation(
+        TransformationFactory factory;
+        Transformation *transformation = factory.createTransformation(
                 TransformationParameters::Type::FAST_FOURIER_TRANSFORM,
                 samplingRate,
                 resolution,
@@ -151,5 +152,4 @@ TEST_CASE("Transformations Performance Test", "[.performance]") {
         getMaxPowerFrequencyDeviation(transformation, frequency);
         meter.measure([transformation, frequency] { return getMaxPowerFrequencyDeviation(transformation, frequency); });
     };
-    TransformationFactory::getSingletonInstance().destruct();
 }

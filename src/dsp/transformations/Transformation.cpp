@@ -111,6 +111,7 @@ void Transformation::getNextSpectrum(SpectralDataBuffer::ItemType *item) {
 
 //simple single-listener, could be extend using arrays...
 void Transformation::setTransformResultListener(TransformationListener *value) {
+    const juce::ScopedLock lock(listenerLock);
     transformResultsListener = value;
 }
 
@@ -121,6 +122,7 @@ void Transformation::informListenersAboutTransformResults() {
     if (!ready) {
         return;
     }
+    const juce::ScopedLock lock(listenerLock);
     if (transformResultsListener != nullptr) {
         transformResultsListener->onTransformationEvent(this);
     }
