@@ -87,7 +87,7 @@ private:
     std::atomic<int> droppedInputSamples{0};
     SignalGenerator signalGenerator = SignalGenerator();
 
-    juce::AbstractFifo inputFifo{0};
+    juce::AbstractFifo inputFifo{1}; // Placeholder, the real size is set in prepareToPlay.
     std::vector<float> inputCircularBuffer;
     std::unique_ptr<DspThread> dspThread;
 

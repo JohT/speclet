@@ -77,4 +77,5 @@ target_link_libraries("${TEST_PROJECT_NAME}" PRIVATE Catch2::Catch2WithMain "${P
 # https://github.com/catchorg/Catch2/blob/devel/docs/cmake-integration.md
 include(CTest)
 include(${Catch2_SOURCE_DIR}/extras/Catch.cmake)
-catch_discover_tests("${TEST_PROJECT_NAME}")
+# JUCE assertions are only printed (Debug builds) and would not fail a test on their own.
+catch_discover_tests("${TEST_PROJECT_NAME}" PROPERTIES FAIL_REGULAR_EXPRESSION "JUCE Assertion failure")
