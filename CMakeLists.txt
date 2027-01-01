@@ -19,7 +19,7 @@ cmake_minimum_required(VERSION 3.15)
 
 # Name of the project and the plugin. Avoid spaces and special characters.
 set(PROJECT_NAME "Speclet")
-set(CURRENT_VERSION "1.0.1")
+set(CURRENT_VERSION "1.1.0")
 
 message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
 
@@ -45,7 +45,8 @@ option(BUILD_SHARED_LIBS "Build shared libraries" OFF) # needed for fftw to not 
 enable_testing()
 
 # Import dependencies
-#CPMAddPackage("https://math.ryerson.ca/~lkolasa/xxx.tar.gz") # Not online anymore (2022). Now directly included in this repository.
+# Wave++ is directly included in this repository (lib/wave++).
+# Original source: https://math.ryerson.ca/~ferrando/software.html
 CPMGetPackage(JUCE)
 CPMGetPackage(fftw)
 CPMGetPackage(span)

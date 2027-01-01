@@ -164,6 +164,16 @@ Screen
   - Reads latest spectra from `SpectralDataBuffer` (protected by `CriticalSection`)
   - Renders to offscreen image, schedules repaint
 
+## Multiple Plug-in Instances
+
+A host can load several instances into one process:
+
+- Each processor owns its `TransformationFactory`, and with it its active `Transformation`
+- The `WindowFunctionFactory` is a singleton, its cache is shared by all instances and locked
+- Creating and destroying FFTW plans is locked, since only `fftw_execute` is thread-safe
+- Replacing the result listener waits for a running callback, so that the editor can be closed safely
+- In debug builds, all instances share one performance log session
+
 ## Excluding from Architecture
 
 The following subsystems are **not** shown in the diagram (plugin-agnostic infrastructure):
@@ -177,5 +187,5 @@ The following subsystems are **not** shown in the diagram (plugin-agnostic infra
 
 ---
 
-**Last Updated:** May 2026
-**For Questions:** See [README.md](./../README.md) or [USERGUIDE.md](./../USERGUIDE.md)
+**Last Updated:** January 2027
+**For Questions:** See [README.md](../../README.md) or [USERGUIDE.md](../../USERGUIDE.md)

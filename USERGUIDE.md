@@ -1,12 +1,15 @@
 # Speclet User Guide
 
-**Speclet** is a VST Audio Spectrum Analyzer Plugin using Fourier- and Wavelet-Transformation. It was written in 2011 for graduation at [Hochschule Mittweida - University of Applied Science](https://www.hs-mittweida.de/en) in Germany. 
+**Speclet** is an Audio Spectrum Analyzer Plugin (VST3, AU, LV2 and Standalone) using Fourier- and Wavelet-Transformation. It was written in 2011 for graduation at [Hochschule Mittweida - University of Applied Science](https://www.hs-mittweida.de/en) in Germany.
 
-**Speclet** shows the difference between FFT and Wavelet spectral transformation, their variations and parameters. It might not keep up with other analyzers currently available regarding features, but might help to get an overview of the fourier- and wavelet-transform and how to implement an analyzer with it. 
+**Speclet** shows the difference between FFT and Wavelet spectral transformation, their variations and parameters. It might not keep up with other analyzers currently available regarding features, but might help to get an overview of the fourier- and wavelet-transform and how to implement an analyzer with it.
 
-> **Speclet** is for the curious folks getting familiar with spectrum transformation and audio plugin development. 
+> **Speclet** is for the curious folks getting familiar with spectrum transformation and audio plugin development.
 
 ## Installation
+
+Download the ZIP archive for your operating system from the [Releases page](https://github.com/JohT/speclet/releases).
+The macOS downloads are built for Apple Silicon (arm64) only. The Standalone app runs without installation.
 
 ### Downloads on macOS
 The macOS downloads are only signed ad hoc and not notarized by Apple, so macOS blocks them after downloading them with a browser.
@@ -17,11 +20,14 @@ xattr -dr com.apple.quarantine <path to bundle>
 ```
 
 ### VST3 on Windows
-Copy the `.vst3` file into `C:\Program Files\Common Files\VST3` as described in
+Copy the `.vst3` folder into `C:\Program Files\Common Files\VST3` as described in
 [VST plug-in locations on Windows](https://helpcenter.steinberg.de/hc/en-us/articles/115000177084-VST-plug-in-locations-on-Windows).
 
 ### VST3 on Mac
-Copy the `.vst3` file into `/Library/Audio/Plug-ins/VST3` (for all users) or into the user directory `~/Library/Audio/Plug-Ins/VST3` as described in [VST plug-in locations on Mac OS X and macOS](https://helpcenter.steinberg.de/hc/en-us/articles/115000171310-VST-plug-in-locations-on-Mac-OS-X-and-macOS).
+Copy the `.vst3` folder into `/Library/Audio/Plug-ins/VST3` (for all users) or into the user directory `~/Library/Audio/Plug-Ins/VST3` as described in [VST plug-in locations on Mac OS X and macOS](https://helpcenter.steinberg.de/hc/en-us/articles/115000171310-VST-plug-in-locations-on-Mac-OS-X-and-macOS).
+
+### VST3 on Linux
+Copy the `.vst3` folder into your user VST3 directory `~/.vst3`.
 
 ### Audio Unit Plugins on Mac
 Copy the audio unit `.component` file into `/Library/Audio/Plug-Ins/Components` (for all users) or into the user directory `~/Library/Audio/Plug-Ins/Components` as described in [Where are third-party Audio Units plug-ins installed on Mac?](https://support.apple.com/en-al/HT201532).

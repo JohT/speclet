@@ -21,7 +21,7 @@ cmake --build build
 ## Build AudioPluginHost to test the plugin
 
 ```shell
-cmake.exe --build build --config Debug --target AudioPluginHost
+cmake --build build --config Debug --target AudioPluginHost
 ```
 
 ## Run Unit-Tests
@@ -31,7 +31,7 @@ This project uses [Catch2](https://github.com/catchorg/Catch2) for unit testing 
 In case needed, the unit tests can be built with the following command.
 
 ```shell
-cmake.exe --build build --config Debug --target SpecletTests
+cmake --build build --config Debug --target SpecletTests
 ```
 
 From the root directory, start the unit test with the following command.
@@ -97,7 +97,7 @@ clang-tidy -p . ../src/SpecletPluginProcessor.cpp
 
 ### Continuous Integration
 
-clang-tidy is automatically run on Linux and macOS in the GitHub Actions CI/CD pipeline. Results are displayed in the build logs.
+clang-tidy is automatically run on Linux in the GitHub Actions CI/CD pipeline. Results are displayed in the build logs.
 
 ### Create and update package-lock.cmake
 

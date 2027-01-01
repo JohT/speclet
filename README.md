@@ -6,6 +6,7 @@ VST Audio Spectrum Analyzer Plugin using Fourier- and Wavelet-Transformation.
 - For graduation at [Hochschule Mittweida - University of Applied Science](https://www.hs-mittweida.de/en) (Germany)  
 - Paper (german): [Echtzeitspektralanalyse auf Basis der Fourier- und Wavelet-Transformation implementiert als VST-Plugin](https://monami.hs-mittweida.de/frontdoor/deliver/index/docId/3216/file/J.Troppacher_2011_Diplomarbeit.pdf)  
 - License: [GNU GENERAL PUBLIC LICENSE v3](./LICENSE)
+- Changes: [CHANGELOG](./CHANGELOG.md)
 - For prototyping and experimentation without programming visit [JoWa Wavelet Library in Native Instruments Reaktor User Library](https://www.native-instruments.com/en/reaktor-community/reaktor-user-library/entry/show/11541)
 
 ## 🖥 User Interface
@@ -15,6 +16,17 @@ VST Audio Spectrum Analyzer Plugin using Fourier- and Wavelet-Transformation.
 ## 📖 User Guide
 
 Have a look at the [User Guide](./USERGUIDE.md) for further screenshots and to get started using the analyzer.
+
+## 💻 Platforms and Formats
+
+| Format     | Windows | macOS¹ | Linux |
+|------------|:-------:|:------:|:-----:|
+| VST3       |   ✅    |   ✅   |  ✅   |
+| AU         |   –     |   ✅   |  –    |
+| LV2        |   ✅    |   ✅   |  ✅   |
+| Standalone |   ✅    |   ✅   |  ✅   |
+
+¹ Release downloads for Apple Silicon only.
 
 ## 🏛️ Architecture
 
@@ -74,7 +86,7 @@ under "Testing" (left "activity bar", below extensions button).
 ### Build AudioPluginHost for exploratory testing
 
 ```shell
-cmake.exe --build build --config Debug --target AudioPluginHost
+cmake --build build --config Debug --target AudioPluginHost
 ```
 
 ## 🔎 Troubleshooting
@@ -91,10 +103,8 @@ Modernized 2022 using the following tools:
 - [Setup-free CMake dependency management](https://github.com/cpm-cmake/CPM.cmake)
 - [Plugin Validator](https://github.com/Tracktion/pluginval)
 
-This version is not ready yet.
-It contains the code from back then, that doesn't compile any more.  
-It also contains the plugin made with the tutorial [Learn Modern C++ by Building an Audio Plugin (w/ JUCE Framework) - Full Course YouTube](https://www.youtube.com/watch?v=i_Iq4_Kd7Rc&list=PLi4rQ_T_X31Gd4pyUbvPltTVSyw8v_yYT&index=5&t=1051s)
-as a template to start the modernization.
+The plugin made with the tutorial [Learn Modern C++ by Building an Audio Plugin (w/ JUCE Framework) - Full Course YouTube](https://www.youtube.com/watch?v=i_Iq4_Kd7Rc&list=PLi4rQ_T_X31Gd4pyUbvPltTVSyw8v_yYT&index=5&t=1051s)
+was used as a template to start the modernization.
 
 ## 📚 Used Libraries
 
@@ -120,17 +130,28 @@ by MIT (Matteo Frigo and Steven G. Johnson)
 http://www.fftw.org  
 GNU General Public License
 
-- WAVE++  
-by Ryerson Computrational Signal Analysis Group  
-(c) 1999 by S. E. Ferrando, L. A. Kolasa and N. Kovacevic  
-https://math.ryerson.ca/~lkolasa/CppWavelet.html  
-"
-Permission is granted for anyone to copy, use, or modify these
-programs and documents for purposes of research or education,
-provided this copyright notice is retained, and note is made of
-any changes that have been made.  Use for commercial applications is only
-allowed by permission of the copyright holders.
-"
+- Wave++ 1.0  
+by the Ryerson Computational Signal Analysis Group  
+https://math.ryerson.ca/~ferrando/software.html  
+Included in [lib/wave++](./lib/wave++) with changes to compile it with current C++ compilers: 
+renamed types (`real`, `integer` and `complex` to `real_number`, `integer_number` and `complex_number`), 
+standard C++ headers and `std::` names, qualified template base class members and an added CMake build file.  
+License, as stated in its [README](./lib/wave++/README.txt):
+
+  > All program code and documentation in this directory is
+  > copyright (c) 1999 by S. E. Ferrando, L. A. Kolasa and N. Kovacevic
+  >
+  > Permission is granted for anyone to copy, use, or modify these
+  > programs and documents for purposes of research or education,
+  > provided this copyright notice is retained, and note is made of
+  > any changes that have been made.  Use for commercial applications is only
+  > allowed by permission of the copyright holders.
+  >
+  > These programs and documents are distributed without any warranty,
+  > express or implied.  As the programs were written for research
+  > purposes only, they have not been tested to the degree that would
+  > be advisable in any important application.  All use of these
+  > programs is entirely at the user's own risk.
 
 - Implementation of C++20's std::span for older compilers
 (c) 2019 by Tristan Brindle
