@@ -28,6 +28,8 @@ Have a look at the [User Guide](./USERGUIDE.md) for further screenshots and to g
 
 ¹ Release downloads for Apple Silicon only.
 
+⬇️ Download the [latest release](https://github.com/JohT/speclet/releases/latest) and follow the [installation instructions](./USERGUIDE.md#installation).
+
 ## 🏛️ Architecture
 
 <img src="./doc/architecture/architecture.svg" alt="Speclet Architecture Diagram" width="800">

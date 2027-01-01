@@ -8,36 +8,71 @@
 
 ## Installation
 
-Download the ZIP archive for your operating system from the [Releases page](https://github.com/JohT/speclet/releases).
-The macOS downloads are built for Apple Silicon (arm64) only. The Standalone app runs without installation.
+### Download
 
-### Downloads on macOS
-The macOS downloads are only signed ad hoc and not notarized by Apple, so macOS blocks them after downloading them with a browser.
-To allow a bundle (`.vst3`, `.component`, `.app` or `.lv2` folder), remove its quarantine flag in the Terminal:
+Download the ZIP archive for your system from the **[latest release](https://github.com/JohT/speclet/releases/latest)** (listed under "Assets"), then unzip it.
+
+| System  | File                            | Requirements                                            |
+|---------|---------------------------------|---------------------------------------------------------|
+| Windows | `Speclet-<version>-Windows.zip` | 64-bit Intel or AMD processor                           |
+| macOS   | `Speclet-<version>-MacOS.zip`   | Apple Silicon (M1 or newer), macOS 11 or newer          |
+| Linux   | `Speclet-<version>-Linux.zip`   | 64-bit Intel or AMD, glibc 2.43 or newer (Ubuntu 26.04) |
+
+Linux desktop systems usually include the libraries Speclet needs. On a minimal system, install ALSA, FreeType, Fontconfig and X11, for example on Ubuntu:
 
 ```shell
-xattr -dr com.apple.quarantine <path to bundle>
+sudo apt install libasound2t64 libfreetype6 libfontconfig1 libx11-6
 ```
 
-### VST3 on Windows
-Copy the `.vst3` folder into `C:\Program Files\Common Files\VST3` as described in
-[VST plug-in locations on Windows](https://helpcenter.steinberg.de/hc/en-us/articles/115000177084-VST-plug-in-locations-on-Windows).
+### Copy the files
 
-### VST3 on Mac
-Copy the `.vst3` folder into `/Library/Audio/Plug-ins/VST3` (for all users) or into the user directory `~/Library/Audio/Plug-Ins/VST3` as described in [VST plug-in locations on Mac OS X and macOS](https://helpcenter.steinberg.de/hc/en-us/articles/115000171310-VST-plug-in-locations-on-Mac-OS-X-and-macOS).
+The unzipped folder contains one subfolder per format. You only need the formats you want to use. Copy the whole `.vst3`, `.component` or `.lv2` folder (macOS shows some of them as a single file).
 
-### VST3 on Linux
-Copy the `.vst3` folder into your user VST3 directory `~/.vst3`.
+| Format     | Copy                     | Windows                              | macOS                                   | Linux    |
+|------------|--------------------------|--------------------------------------|-----------------------------------------|----------|
+| VST3       | `VST3/Speclet.vst3`      | `C:\Program Files\Common Files\VST3` | `~/Library/Audio/Plug-Ins/VST3`         | `~/.vst3` |
+| Audio Unit | `AU/Speclet.component`   | –                                    | `~/Library/Audio/Plug-Ins/Components`   | –        |
+| LV2        | `LV2/Speclet.lv2`        | `%APPDATA%\LV2`                      | `~/Library/Audio/Plug-Ins/LV2`          | `~/.lv2` |
+| Standalone | content of `Standalone/` | any folder                           | any folder, e.g. `Applications`         | any folder |
 
-### Audio Unit Plugins on Mac
-Copy the audio unit `.component` file into `/Library/Audio/Plug-Ins/Components` (for all users) or into the user directory `~/Library/Audio/Plug-Ins/Components` as described in [Where are third-party Audio Units plug-ins installed on Mac?](https://support.apple.com/en-al/HT201532).
+- On macOS, `~/Library` is hidden. In Finder, press `⇧⌘G` and enter the path. To install for all users, use `/Library` instead of `~/Library`.
+- Restart your audio host (DAW) afterwards and let it rescan the plug-ins if Speclet doesn't show up.
+- More about the folders: [VST3 on Windows](https://helpcenter.steinberg.de/hc/en-us/articles/115000177084-VST-plug-in-locations-on-Windows), [VST3 on macOS](https://helpcenter.steinberg.de/hc/en-us/articles/115000171310-VST-plug-in-locations-on-Mac-OS-X-and-macOS), [Audio Units on macOS](https://support.apple.com/en-al/HT201532).
 
-### LV2 on Linux, Mac and Windows
-Copy the entire `.lv2` folder into your user LV2 directory.
+### Downloads on macOS
 
-- Linux: `~/.lv2`
-- macOS: `~/Library/Audio/Plug-Ins/LV2`
-- Windows: `%APPDATA%\LV2`
+Speclet isn't notarized by Apple, so macOS blocks it after you downloaded it with a browser. Allow it only if you downloaded it from the [releases page](https://github.com/JohT/speclet/releases).
+
+#### Standalone app
+
+1. Open `Speclet.app`. macOS reports that it can't verify the app. Close the message and don't move the app to the Trash.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Click **Open Anyway** next to the message about Speclet and enter your password. The button is only available for about an hour after step 1.
+4. Confirm that you want to open the app, if macOS asks again.
+
+#### Plug-ins
+
+The most reliable way is to remove the quarantine flag in the Terminal after copying. Run the lines for the formats you copied:
+
+```shell
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Speclet.vst3
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Speclet.component
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/LV2/Speclet.lv2
+```
+
+For plug-ins installed in `/Library`, put `sudo` in front. Then restart your audio host.
+
+Without the Terminal: start your audio host so that it tries to load Speclet, click **Open Anyway** in **System Settings → Privacy & Security** as described above, and restart the host.
+
+### Downloads on Windows
+
+Speclet isn't signed, so Windows may show "Windows protected your PC" when you start the Standalone app `Speclet.exe`. Click **More info**, then **Run anyway**.
+
+### First start of the Standalone app
+
+The audio input is muted at first to avoid a feedback loop. Click **Settings...** next to the message at the top, select your input device and untick **Mute audio input**. Use headphones, since the input is also played back.
+
+On Linux, start the app in a terminal with `./Speclet` from its folder.
 
 ## Transformation Methods
 
