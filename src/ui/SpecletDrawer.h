@@ -24,6 +24,7 @@
 #include "../data/SpectralDataBuffer.h"
 #include "../data/SpectralDataInfo.h"
 #include "../dsp/transformations/Transformation.h"
+#include "../dsp/transformations/TransformationFactory.h"
 #include "../utilities/RenderingHelper.h"
 #include "ColourGradients.h"
 #include "juce_core/juce_core.h"
@@ -47,7 +48,7 @@ class SpecletDrawer : public juce::Component,
                       public juce::AudioProcessorValueTreeState::Listener {
 public:
     //==============================================================================
-    SpecletDrawer(bool logFrequency = true, bool logMagnitude = true, const juce::ColourGradient & initialColourGradient = ColourGradients::BLUE);
+    explicit SpecletDrawer(TransformationFactory &factory, bool logFrequency = true, bool logMagnitude = true, const juce::ColourGradient & initialColourGradient = ColourGradients::BLUE);
     ~SpecletDrawer() override;
 
     //==============================================================================
@@ -66,6 +67,7 @@ public:
 
 private :
     //[UserVariables]   -- You can add your own custom variables in this section.
+    TransformationFactory &transformationFactory;
     static const juce::Colour AXIS_COLOR;
     enum Constants {
         SIZE_X = 528,

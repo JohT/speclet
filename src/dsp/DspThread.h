@@ -7,6 +7,7 @@
 #pragma once
 
 #include "transformations/Transformation.h"
+#include "transformations/TransformationFactory.h"
 #include "transformations/TransformationParameters.h"
 #include "transformations/WaveletParameters.h"
 #include "windowing/WindowParameters.h"
@@ -33,7 +34,7 @@ struct TransformationRebuildParams {
  */
 class DspThread : public juce::Thread {
 public:
-    DspThread(juce::AbstractFifo &fifo, std::vector<float> &buffer);
+    DspThread(juce::AbstractFifo &fifo, std::vector<float> &buffer, TransformationFactory &factory);
     ~DspThread() override;
 
     void run() override;
@@ -47,6 +48,7 @@ public:
 private:
     juce::AbstractFifo &inputFifo;
     std::vector<float> &inputCircularBuffer;
+    TransformationFactory &transformationFactory;
 
     juce::WaitableEvent newDataAvailable{false};
     std::atomic<bool> transformationChangePending{false};

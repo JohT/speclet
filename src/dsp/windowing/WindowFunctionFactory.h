@@ -19,6 +19,7 @@
 #pragma once
 #include "WindowFunction.h"
 #include "WindowParameters.h"
+#include "juce_core/juce_core.h"
 #include <map>
 #include <memory>
 #include <tuple>
@@ -53,6 +54,7 @@ private:
 
     using WindowFunctionMapType = std::map<Key, std::shared_ptr<WindowFunction>>;
     WindowFunctionMapType windowFunctionsCache;
+    juce::CriticalSection cacheLock; // The cache is shared by all plug-in instances.
 
     static auto createWindow(const WindowParameters::WindowFunction& newWindowFunction, unsigned long resolution) -> std::shared_ptr<WindowFunction>;
 };

@@ -20,17 +20,22 @@ auto WindowFunctionFactory::getSingletonInstance() -> WindowFunctionFactory & {
 }
 
 auto WindowFunctionFactory::getWindow(const WindowParameters::WindowFunction &newWindowFunction, unsigned long resolution) -> std::shared_ptr<WindowFunction> {
-    Key key{newWindowFunction, resolution};
-    auto lowerBoundIterator = windowFunctionsCache.lower_bound(key);
-    auto keyComparator = windowFunctionsCache.key_comp();
-    if ((lowerBoundIterator != windowFunctionsCache.end()) && !(keyComparator(key, lowerBoundIterator->first))) {
-        // Window function exists in cache: return it
-        return lowerBoundIterator->second;
+    const Key key{newWindowFunction, resolution};
+    {
+        const juce::ScopedLock lock(cacheLock);
+        const auto cached = windowFunctionsCache.find(key);
+        if (cached != windowFunctionsCache.end()) {
+            return cached->second;
+        }
     }
     // Window function does not exist in cache: create it.
+    // Outside of the lock, so that the DSP threads of other instances don't wait for the calculation.
     auto newWindow = createWindow(key.windowFunction, key.resolution);
-    windowFunctionsCache[key] = newWindow;
-    return newWindow;
+    newWindow->getWindow(); // Calculate the factors now, the window may be used by several threads.
+
+    const juce::ScopedLock lock(cacheLock);
+    // Keeps and returns the already cached window, if another thread has been faster.
+    return windowFunctionsCache.emplace(key, std::move(newWindow)).first->second;
 }
 
 auto WindowFunctionFactory::createWindow(const WindowParameters::WindowFunction &newWindowFunction, unsigned long resolution) -> std::shared_ptr<WindowFunction> {
@@ -68,5 +73,6 @@ auto WindowFunctionFactory::createWindow(const WindowParameters::WindowFunction 
 }
 
 void WindowFunctionFactory::clearCache() {
+    const juce::ScopedLock lock(cacheLock);
     windowFunctionsCache.clear();
 }

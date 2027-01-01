@@ -5,11 +5,10 @@
   ==============================================================================
 */
 #include "DspThread.h"
-#include "transformations/TransformationFactory.h"
 #include "juce_core/juce_core.h"
 
-DspThread::DspThread(juce::AbstractFifo &fifo, std::vector<float> &buffer)
-    : juce::Thread("DspThread"), inputFifo(fifo), inputCircularBuffer(buffer) {
+DspThread::DspThread(juce::AbstractFifo &fifo, std::vector<float> &buffer, TransformationFactory &factory)
+    : juce::Thread("DspThread"), inputFifo(fifo), inputCircularBuffer(buffer), transformationFactory(factory) {
 }
 
 DspThread::~DspThread() {
@@ -51,7 +50,7 @@ void DspThread::rebuildTransformationIfNeeded() {
         transformationChangePending = false;
     }
 
-    currentTransformation = TransformationFactory::getSingletonInstance().createTransformation(
+    currentTransformation = transformationFactory.createTransformation(
             params.transformationType,
             params.sampleRate,
             params.resolution,

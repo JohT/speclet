@@ -38,7 +38,7 @@ private:
     std::ofstream outputStream;
     int profileCount = 0;
     std::mutex mutex;
-    bool activeSession = false;
+    int sessionCount = 0;// All plug-in instances share one session and one file.
 
     PerformanceLogger() = default;
     PerformanceLogger(const PerformanceLogger &) = delete;           // No copy constructor
@@ -48,31 +48,45 @@ private:
 
 public:
     ~PerformanceLogger() {
-        endSession();
+        if (sessionCount > 0) {
+            closeFile();
+        }
     }
 
     void beginSession(const std::string &name, const std::string &filepath = "performancelog.json") {
-        if (activeSession) {
-            endSession();
+        // Every plug-in instance begins and ends sessions, while the threads of other instances write profiles.
+        // Only the first one opens the file, further ones join the running session.
+        std::scoped_lock<std::mutex> lock(mutex);
+        if (sessionCount++ > 0) {
+            return;
         }
-        activeSession = true;
         outputStream.open(filepath);
         writeHeader();
         sessionName = name;
     }
 
     void endSession() {
-        if (!activeSession) {
+        std::scoped_lock<std::mutex> lock(mutex);
+        if (sessionCount == 0 || --sessionCount > 0) {
             return;
         }
-        activeSession = false;
+        closeFile();
+    }
+
+private:
+    void closeFile() {
         writeFooter();
+        outputStream.close();
         profileCount = 0;
     }
 
+public:
     void writeProfile(const PerformanceLogEntry &entry) {
         std::scoped_lock<std::mutex> lock(mutex);
 
+        if (sessionCount == 0) {
+            return;
+        }
         if (profileCount++ > 0) {
             outputStream << ",";
         }

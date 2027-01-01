@@ -5,7 +5,10 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <atomic>
 #include <cmath>
+#include <memory>
+#include <thread>
 #include <vector>
 
 // M_PI is not part of the C++ standard; use a local constant instead.
@@ -23,20 +26,12 @@ static TransformationRebuildParams makeFftParams(double sampleRate = 44100.0,
     return params;
 }
 
-// Clears the TransformationFactory's owned transformation before JUCE's static
-// destructors run, avoiding a crash in the WaitableEvent mutex teardown order.
-static void cleanupFactory() {
-    TransformationFactory::getSingletonInstance().createTransformation(
-            TransformationParameters::Type::BYPASS,
-            44100.0, 1024,
-            WindowParameters::WindowFunction::BLACKMAN_HARRIS);
-}
-
 SCENARIO("DspThread starts and stops cleanly") {
     GIVEN("a DspThread backed by an empty FIFO") {
         juce::AbstractFifo fifo(1024);
         std::vector<float> buffer(1024, 0.0f);
-        DspThread dspThread(fifo, buffer);
+        TransformationFactory factory;
+        DspThread dspThread(fifo, buffer, factory);
 
         WHEN("the thread is started and then stopped") {
             dspThread.startThread();
@@ -55,7 +50,8 @@ SCENARIO("DspThread drains FIFO samples into transformation") {
         const int fifoSize = 1024;
         juce::AbstractFifo fifo(fifoSize);
         std::vector<float> buffer(fifoSize, 0.0f);
-        DspThread dspThread(fifo, buffer);
+        TransformationFactory factory;
+        DspThread dspThread(fifo, buffer, factory);
 
         dspThread.requestTransformationRebuild(makeFftParams());
         dspThread.startThread();
@@ -87,14 +83,14 @@ SCENARIO("DspThread drains FIFO samples into transformation") {
 
         dspThread.stopThread(3000);
     }
-    cleanupFactory();
 }
 
 SCENARIO("DspThread handles a parameter change rebuild request") {
     GIVEN("a running DspThread") {
         juce::AbstractFifo fifo(1024);
         std::vector<float> buffer(1024, 0.0f);
-        DspThread dspThread(fifo, buffer);
+        TransformationFactory factory;
+        DspThread dspThread(fifo, buffer, factory);
 
         dspThread.requestTransformationRebuild(makeFftParams());
         dspThread.startThread();
@@ -114,14 +110,14 @@ SCENARIO("DspThread handles a parameter change rebuild request") {
 
         dspThread.stopThread(3000);
     }
-    cleanupFactory();
 }
 
 SCENARIO("DspThread handles rapid parameter changes without crashing") {
     GIVEN("a running DspThread") {
         juce::AbstractFifo fifo(2048);
         std::vector<float> buffer(2048, 0.0f);
-        DspThread dspThread(fifo, buffer);
+        TransformationFactory factory;
+        DspThread dspThread(fifo, buffer, factory);
 
         dspThread.requestTransformationRebuild(makeFftParams());
         dspThread.startThread();
@@ -143,5 +139,68 @@ SCENARIO("DspThread handles rapid parameter changes without crashing") {
 
         dspThread.stopThread(3000);
     }
-    cleanupFactory();
+}
+
+namespace {
+// Stays inside the callback for a while, like a listener that is busy with the result.
+struct SlowListener : public TransformationListener {
+    juce::WaitableEvent entered;
+    std::atomic<bool> finished{false};
+
+    void onTransformationEvent(TransformationResult *result) override {
+        juce::ignoreUnused(result);
+        entered.signal();
+        juce::Thread::sleep(200);
+        finished = true;
+    }
+};
+} // namespace
+
+SCENARIO("Unregistering a transformation result listener waits for a running callback") {
+    GIVEN("a DSP thread that is delivering results to a listener") {
+        SlowListener listener;
+        TransformationFactory factory;
+        factory.registerForTransformationResults(&listener);
+        const auto params = makeFftParams();
+        auto *transformation = factory.createTransformation(params.transformationType, params.sampleRate, params.resolution);
+        std::thread dspThread([&] {
+            for (Transformation::ResolutionType i = 0; i < params.resolution; ++i) {
+                transformation->setNextInputSample(0.1);
+            }
+        });
+        const bool callbackEntered = listener.entered.wait(3000);
+
+        WHEN("the listener is unregistered, like the editor does when it is closed") {
+            factory.registerForTransformationResults(nullptr);
+            const bool finishedOnReturn = listener.finished;
+            dspThread.join();
+
+            THEN("the callback has returned, so that the listener can be destroyed") {
+                REQUIRE(callbackEntered);
+                CHECK(finishedOnReturn);
+            }
+        }
+    }
+}
+
+SCENARIO("Transformation factories don't share their transformation") {
+    GIVEN("two factories, like two plug-in instances have") {
+        TransformationFactory first;
+        auto second = std::make_unique<TransformationFactory>();
+        const auto params = makeFftParams();
+        auto *firstTransformation = first.createTransformation(params.transformationType, params.sampleRate, params.resolution);
+
+        WHEN("the second factory creates a transformation and is destroyed") {
+            auto *secondTransformation = second->createTransformation(params.transformationType, params.sampleRate, params.resolution);
+            REQUIRE(secondTransformation != firstTransformation);
+            second.reset();
+
+            THEN("the first transformation is still usable") {
+                for (Transformation::ResolutionType i = 0; i < params.resolution; ++i) {
+                    firstTransformation->setNextInputSample(0.1);
+                }
+                REQUIRE(firstTransformation->isOutputAvailable());
+            }
+        }
+    }
 }

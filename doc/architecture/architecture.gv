@@ -1,5 +1,5 @@
 /**
- * Speclet — Audio Spectrum Analyzer Plugin  (VST3 / AU / Standalone)
+ * Speclet — Audio Spectrum Analyzer Plugin  (VST3 / AU / LV2 / Standalone)
  * Architecture Overview
  *
  * This diagram shows how the plugin components are structured and
@@ -140,7 +140,7 @@ digraph speclet_architecture {
             fontsize    = 11
 
             TransFactory [
-                label       = "TransformationFactory\n(Singleton)\n─────────────────\nCreates & owns the\nactive Transformation"
+                label       = "TransformationFactory\n(one per plugin instance)\n─────────────────\nCreates & owns the\nactive Transformation"
                 fillcolor   = "#ccf5d6"
                 color       = "#2dc653"
             ]
@@ -193,7 +193,7 @@ digraph speclet_architecture {
                 color       = "#2dc653"
             ]
             WinFunctions [
-                label       = "WindowFunctions\n─────────────────\nRectangular · Hann · Hamming\nBlackman · Welch · Parzen\n(applied before transform)"
+                label       = "WindowFunctions\n─────────────────\nRectangular · Hann · Hamming\nBartlett · Welch · Parzen\nBlackman · Blackman-Harris\n(applied before transform)"
                 fillcolor   = "#d6f5d6"
                 color       = "#2dc653"
             ]
@@ -258,7 +258,7 @@ digraph speclet_architecture {
             color       = "#ff6b35"
         ]
         Drawer [
-            label       = "SpecletDrawer\n(TransformationListener\n + juce::Timer)\n─────────────────\nScrolling spectrogram\nimage (juce::Image)\n20 ms repaint timer"
+            label       = "SpecletDrawer\n(TransformationListener\n + juce::Timer)\n─────────────────\nScrolling spectrogram\nimage (juce::Image)\nStages spectra, renders\nthem on a 20 ms timer"
             fillcolor   = "#ffd6c0"
             color       = "#ff6b35"
         ]
@@ -283,6 +283,7 @@ digraph speclet_architecture {
     Processor -> SignalGen    [label="optional: replace\naudio with test signal" color="#adb5bd" style=dashed]
     SignalGen  -> LockFreeFifo [label="generated\nsamples" color="#adb5bd" style=dashed]
     Processor -> Parameters   [label="owns / listens" style=dashed color="#3a86ff"]
+    Processor -> TransFactory [label="owns" style=dashed color="#2dc653"]
     Processor -> DspThread    [label="start/stop\nnotifyNewData()" color="#2dc653"]
     Processor -> DspThread    [label="requestTransformation\nRebuild()" style=dashed color="#2dc653"]
 
@@ -327,7 +328,7 @@ digraph speclet_architecture {
 
     // Drawer reads spectral results
     TransFactory -> Drawer     [label="registerForTransformation\nResults() → listener callback" color="#ff6b35" style=bold]
-    SpectralBuf  -> Drawer     [label="getNextSpectrum()\npoll on 20 ms timer" style=bold color="#e63946"]
+    SpectralBuf  -> Drawer     [label="getNextSpectrum()\nin listener callback\n(DSP thread)" style=bold color="#e63946"]
     SpectralInfo -> Drawer     [label="axis metadata" style=dashed color="#e63946"]
     Drawer       -> RenderHelper [label="renderVerticalPoints()" color="#adb5bd"]
     RenderHelper -> SpectralBuf  [label="reads spectra" style=dashed color="#adb5bd"]

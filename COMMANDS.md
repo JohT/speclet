@@ -40,6 +40,27 @@ From the root directory, start the unit test with the following command.
 ctest --test-dir build/test
 ```
 
+## Sanitizers
+
+Debug builds with GCC or Clang always use UndefinedBehaviorSanitizer. ThreadSanitizer (TSan) is off by default,
+because plug-in hosts (and JUCE's LV2 helper during the build) can't load libraries built with it.
+
+The `tsan` preset (CMake 3.21 or newer, Ninja) builds and runs the unit tests with TSan in `build/tsan`:
+
+```shell
+cmake --preset tsan
+cmake --build --preset tsan
+ctest --preset tsan
+```
+
+To run the Standalone app with TSan:
+
+```shell
+cmake --build build/tsan --target Speclet_Standalone
+```
+
+Don't build all targets in `build/tsan`, since the LV2 plug-in would fail to build.
+
 ## Code Quality Analysis with clang-tidy
 
 This project uses [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) for static code analysis.

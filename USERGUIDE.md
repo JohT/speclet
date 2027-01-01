@@ -8,6 +8,14 @@
 
 ## Installation
 
+### Downloads on macOS
+The macOS downloads are only signed ad hoc and not notarized by Apple, so macOS blocks them after downloading them with a browser.
+To allow a bundle (`.vst3`, `.component`, `.app` or `.lv2` folder), remove its quarantine flag in the Terminal:
+
+```shell
+xattr -dr com.apple.quarantine <path to bundle>
+```
+
 ### VST3 on Windows
 Copy the `.vst3` file into `C:\Program Files\Common Files\VST3` as described in
 [VST plug-in locations on Windows](https://helpcenter.steinberg.de/hc/en-us/articles/115000177084-VST-plug-in-locations-on-Windows).

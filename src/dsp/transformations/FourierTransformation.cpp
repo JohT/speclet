@@ -4,13 +4,22 @@
 #include <cstddef>
 #include <cassert>
 
+namespace {
+// Only fftw_execute is thread-safe. Creating and destroying plans needs a lock,
+// since every plug-in instance has its own DSP thread.
+juce::CriticalSection fftwPlannerLock;
+}// namespace
+
 FourierTransformation::FourierTransformation(double newSamplingRate, ResolutionType newResolution, WindowParameters::WindowFunction newWindowFunction)
     : Transformation(newSamplingRate, newResolution, TransformationParameters::Type::FAST_FOURIER_TRANSFORM, newWindowFunction),
       in(static_cast<double *>(fftw_malloc(sizeof(double) * newResolution))),
       out(static_cast<fftw_complex *>(fftw_malloc(sizeof(fftw_complex) * ((newResolution / 2) + 1)))),
       spectralDataInfo(newSamplingRate, newResolution, (newResolution / 2 + 1), 1) {
 
-    plan = fftw_plan_dft_r2c_1d(static_cast<int>(newResolution), in, out, FFTW_ESTIMATE);
+    {
+        const juce::ScopedLock lock(fftwPlannerLock);
+        plan = fftw_plan_dft_r2c_1d(static_cast<int>(newResolution), in, out, FFTW_ESTIMATE);
+    }
 
     assert(plan);
 
@@ -30,6 +39,7 @@ FourierTransformation::~FourierTransformation() {
         fftw_free(out);
     }
     if (plan != nullptr) {
+        const juce::ScopedLock lock(fftwPlannerLock);
         fftw_destroy_plan(plan);
     }
 

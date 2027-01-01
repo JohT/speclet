@@ -49,7 +49,7 @@ class SpecletAnalyzerComponent : public juce::Component,
                                  public juce::SettableTooltipClient {
 public:
     //==============================================================================
-    explicit SpecletAnalyzerComponent(SpecletParameters & parametersToAttach);
+    SpecletAnalyzerComponent(SpecletParameters & parametersToAttach, TransformationFactory & transformationFactory);
     ~SpecletAnalyzerComponent() override;
 
     //==============================================================================
@@ -81,6 +81,7 @@ private :
         };
 
     SpecletParameters &parameters;
+    TransformationFactory &factory; // Declared before specletDrawer, which uses it.
     juce::CriticalSection criticalSection;
     juce::PopupMenu popupMenu;
 
@@ -91,7 +92,7 @@ private :
     template<class _Tp>
     auto enumOptionIntValue(const _Tp &enumType) const -> int;
 
-    SpecletDrawer *specletDrawer = new SpecletDrawer(parameters.getLogFrequency(), parameters.getLogMagnitude(), ColourGradients::forIndex(parameters.getColorMode()));
+    SpecletDrawer *specletDrawer = new SpecletDrawer(factory, parameters.getLogFrequency(), parameters.getLogMagnitude(), ColourGradients::forIndex(parameters.getColorMode()));
     //[/UserVariables]
 
     //==============================================================================

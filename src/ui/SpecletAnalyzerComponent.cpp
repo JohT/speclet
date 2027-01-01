@@ -44,9 +44,10 @@ void SpecletTooltipWindowLookAndFeel::drawTooltip(juce::Graphics &g, const juce:
 //[/MiscUserDefs]
 
 //==============================================================================
-SpecletAnalyzerComponent::SpecletAnalyzerComponent(SpecletParameters &parametersToAttach)
+SpecletAnalyzerComponent::SpecletAnalyzerComponent(SpecletParameters &parametersToAttach, TransformationFactory &transformationFactory)
     : Component("SpecletAnalyzerComponent"),
       parameters(parametersToAttach),
+      factory(transformationFactory),
       spectralviewport(new juce::Viewport("spectralviewport")),
       tooltipWindow(new juce::TooltipWindow(this)),
 
