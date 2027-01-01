@@ -7,6 +7,7 @@ The downloads of each version are on the [Releases page](https://github.com/JohT
 
 ### Fixed
 
+- The Standalone app on macOS can ask for access to the microphone, which it needs for its audio input.
 - The Linux downloads run again on systems with glibc 2.39 or newer, such as Ubuntu 24.04. v1.1.0 needs glibc 2.43.
 
 ## [v1.1.0] - 2027-01-01

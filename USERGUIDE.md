@@ -70,6 +70,8 @@ Speclet isn't signed, so Windows may show "Windows protected your PC" when you s
 
 ### First start of the Standalone app
 
+On macOS, allow the access to the microphone if you are asked for it.
+
 The audio input is muted at first to avoid a feedback loop. Click **Settings...** next to the message at the top, select your input device and untick **Mute audio input**. Use headphones, since the input is also played back.
 
 On Linux, start the app in a terminal with `./Speclet` from its folder.
