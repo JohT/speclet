@@ -3,6 +3,21 @@
 All notable changes to Speclet are documented in this file.
 The downloads of each version are on the [Releases page](https://github.com/JohT/speclet/releases).
 
+## [v1.1.1] - 2027-01-01
+
+Fixes for the Linux downloads and the macOS Standalone app.
+
+### Fixed
+
+- The Standalone app on macOS can ask for access to the microphone, which it needs for its audio input.
+- The Linux downloads run again on systems with glibc 2.39 or newer, such as Ubuntu 24.04. v1.1.0 needs glibc 2.43.
+
+### Changed
+
+- Clearer [installation instructions](./USERGUIDE.md#installation), including which file to download and how to allow Speclet to run on macOS and Windows.
+
+**Full Changelog**: [v1.1.0...v1.1.1](https://github.com/JohT/speclet/compare/v1.1.0...v1.1.1)
+
 ## [v1.1.0] - 2027-01-01
 
 LV2 support and a fix for crashes with multiple plug-in instances.
@@ -122,6 +137,7 @@ Not working yet.
 
 Initial version with the source code from 2011.
 
+[v1.1.1]: https://github.com/JohT/speclet/releases/tag/v1.1.1
 [v1.1.0]: https://github.com/JohT/speclet/releases/tag/v1.1.0
 [v1.0.2]: https://github.com/JohT/speclet/releases/tag/v1.0.2
 [v1.0.1]: https://github.com/JohT/speclet/releases/tag/v1.0.1

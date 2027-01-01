@@ -36,19 +36,24 @@ env:
 # all steps run in series
 jobs:
   build_and_test:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.check-name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false # show all errors for each platform (vs. cancel jobs on error)
       matrix:
         include:
-        - os: ubuntu-latest
+        # The check names are required by the branch protection of "main", keep them stable.
+        # Pinned, since the Linux downloads need the glibc version of the build system or newer.
+        - os: ubuntu-24.04
+          check-name: ubuntu-build
           pluginval-binary: ./pluginval
           package-name: Linux
         - os: windows-latest
+          check-name: windows-build
           pluginval-binary: ./pluginval.exe
           package-name: Windows
         - os: macos-latest
+          check-name: macos-build
           pluginval-binary: pluginval.app/Contents/MacOS/pluginval
           package-name: MacOS
 
@@ -170,12 +175,17 @@ jobs:
         name: ${{ env.PROJECT_NAME }}-${{ matrix.package-name }}
 
   sanitize:
-    name: sanitize (${{ matrix.os }})
+    name: ${{ matrix.check-name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest] # no sanitizer flags for MSVC
+        include: # no sanitizer flags for MSVC
+        # Pinned, so that a new image can't silently change how ThreadSanitizer behaves.
+        - os: ubuntu-24.04
+          check-name: sanitize-ubuntu
+        - os: macos-latest
+          check-name: sanitize-macos
 
     steps:
     - name: Install JUCE's Linux Dependencies and select g++ ${{ env.GNU_COMPILER_VERSION }}

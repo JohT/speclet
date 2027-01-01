@@ -19,7 +19,7 @@ cmake_minimum_required(VERSION 3.15)
 
 # Name of the project and the plugin. Avoid spaces and special characters.
 set(PROJECT_NAME "Speclet")
-set(CURRENT_VERSION "1.1.0")
+set(CURRENT_VERSION "1.1.1")
 
 message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
 
@@ -88,6 +88,8 @@ juce_add_plugin("${PROJECT_NAME}"
     # ICON_SMALL ...
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/image/SpecletBlueIcon.png"
     IS_SYNTH FALSE                              # Is this a synth or an effect?
+    MICROPHONE_PERMISSION_ENABLED TRUE          # Without it, the Standalone app gets no audio input on macOS
+    MICROPHONE_PERMISSION_TEXT "Speclet analyzes the spectrum of the audio input."
     NEEDS_MIDI_INPUT FALSE                      # Does the plugin need midi input?
     NEEDS_MIDI_OUTPUT FALSE                     # Does the plugin need midi output?
     IS_MIDI_EFFECT FALSE                        # Is this plugin a MIDI effect?
