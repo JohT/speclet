@@ -16,7 +16,7 @@ Download the ZIP archive for your system from the **[latest release](https://git
 |---------|---------------------------------|---------------------------------------------------------|
 | Windows | `Speclet-<version>-Windows.zip` | 64-bit Intel or AMD processor                           |
 | macOS   | `Speclet-<version>-MacOS.zip`   | Apple Silicon (M1 or newer), macOS 11 or newer          |
-| Linux   | `Speclet-<version>-Linux.zip`   | 64-bit Intel or AMD, glibc 2.43 or newer (Ubuntu 26.04) |
+| Linux   | `Speclet-<version>-Linux.zip`   | 64-bit Intel or AMD, glibc 2.39 or newer (Ubuntu 24.04) |
 
 Linux desktop systems usually include the libraries Speclet needs. On a minimal system, install ALSA, FreeType, Fontconfig and X11, for example on Ubuntu:
 

@@ -42,7 +42,8 @@ jobs:
       fail-fast: false # show all errors for each platform (vs. cancel jobs on error)
       matrix:
         include:
-        - os: ubuntu-latest
+        # Pinned, since the Linux downloads need the glibc version of the build system or newer.
+        - os: ubuntu-24.04
           pluginval-binary: ./pluginval
           package-name: Linux
         - os: windows-latest

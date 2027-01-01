@@ -3,6 +3,12 @@
 All notable changes to Speclet are documented in this file.
 The downloads of each version are on the [Releases page](https://github.com/JohT/speclet/releases).
 
+## [Unreleased]
+
+### Fixed
+
+- The Linux downloads run again on systems with glibc 2.39 or newer, such as Ubuntu 24.04. v1.1.0 needs glibc 2.43.
+
 ## [v1.1.0] - 2027-01-01
 
 LV2 support and a fix for crashes with multiple plug-in instances.
